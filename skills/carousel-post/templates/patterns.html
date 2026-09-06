@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1080, initial-scale=1">
+<meta name="carousel-template" content="carousel-v3">
+<link rel="stylesheet" href="base.css">
+<title>Carousel v3 -- 13 card patterns</title>
+</head>
+<body>
+
+<!-- 01 - cover. First card only. Compare a licensed non-AI stock cover (A) against a
+     people-free photoreal AI cover (B) and let the user choose. -->
+<section class="card card--cover">
+  <figure class="photo cover-photo"
+          data-photo-origin="stock"
+          data-photo-src="photographer - original photo URL - licence URL - date accessed">
+    <img src="../photos/01-cover.png" alt="Photo that makes the subject recognizable at a glance">
+  </figure>
+  <div class="cover-gradient"></div>
+  <div class="cover-copy">
+    <div class="eyebrow">Official announcement</div>
+    <h1 class="cover-title">Up to <span class="accent-gold">300</span> back<br>Closes 5 September</h1>
+  </div>
+  <div class="pager">01 / 08</div>
+</section>
+
+<!-- 02 - photo body card -->
+<section class="card card--photo">
+  <figure class="photo visual"
+          data-photo-origin="shot"
+          data-photo-src="supplied by user 2026-09-01 - checking the application screen">
+    <img src="../photos/02-body.png" alt="Someone checking the application screen">
+  </figure>
+  <div class="info-panel">
+    <div class="step-row">
+      <span class="step-dot">1</span>
+      <span class="step-label">Who</span>
+    </div>
+    <h2 class="panel-title">Your own income<br>decides this, not the household's</h2>
+    <p class="panel-body">Check the threshold that applies to you before anything else.</p>
+    <div class="panel-footer">
+      <div class="source">Source: official notice - checked 2026.09.01</div>
+      <div class="pager">03 / 08</div>
+    </div>
+  </div>
+</section>
+
+<!-- 03 - official screenshot. data-photo-origin must be "official". No AI images here. -->
+<section class="card card--official">
+  <div class="official-visual">
+    <div class="official-hint">Real screenshots only - no generated images</div>
+    <div class="official-frame">
+      <figure class="photo photo--contain"
+              data-photo-origin="official"
+              data-photo-src="official notice URL - accessed 2026-09-01">
+        <img src="../photos/03-official.png" alt="Eligibility section of the official notice">
+      </figure>
+      <div class="official-underline"></div>
+    </div>
+  </div>
+  <div class="info-panel">
+    <div class="step-row step-row--official">
+      <span class="step-dot">2</span>
+      <span class="step-label">On the official page</span>
+    </div>
+    <h2 class="panel-title">Find this one line<br>before anything else</h2>
+    <p class="panel-body">Line the gold underline up with the sentence that matters.</p>
+    <div class="panel-footer">
+      <div class="source">Source: official site - checked 2026.09.01</div>
+      <div class="pager">05 / 08</div>
+    </div>
+  </div>
+</section>
+
+<!-- 04 - official screenshot with callout. Use when the location in the original matters
+     as much as the excerpt. -->
+<section class="card card--official-zoom">
+  <div class="official-zoom-visual">
+    <div class="zoom-original">
+      <figure class="photo photo--contain"
+              data-photo-origin="official"
+              data-photo-src="official document URL - accessed 2026-09-01">
+        <img src="../photos/04-official-full.png" alt="Full official page with the quoted section marked">
+      </figure>
+      <div class="zoom-target"></div>
+    </div>
+    <div class="zoom-arrow"></div>
+    <div class="zoom-callout">
+      <div class="zoom-label">Excerpt</div>
+      <div class="zoom-quote">Applications open 1 September 09:00 and <span class="gold-underline">close 5 September 18:00</span></div>
+      <div class="zoom-note">No late submissions will be accepted after the closing time.</div>
+    </div>
+  </div>
+  <div class="info-panel">
+    <div class="step-row">
+      <span class="step-dot">2</span>
+      <span class="step-label">On the official page</span>
+    </div>
+    <h2 class="panel-title">This is the only line<br>you have to find</h2>
+    <p class="panel-body">Showing where it sits in the original makes the excerpt credible.</p>
+    <div class="panel-footer">
+      <div class="source">Source: official document - checked 2026.09.01</div>
+      <div class="pager">05 / 08</div>
+    </div>
+  </div>
+</section>
+
+<!-- 05 - checklist. State requirements neutrally; this is not a warning card. -->
+<section class="card card--checklist">
+  <div class="top-row">
+    <div class="section-tag">Before you apply</div>
+    <div class="pager">06 / 08</div>
+  </div>
+  <h2 class="text-title">Four boxes and<br>you can apply</h2>
+  <ol class="check-list">
+    <li class="check-item"><span class="check-num">01</span><span class="check-copy">Aged 19 to 34</span></li>
+    <li class="check-item"><span class="check-num">02</span><span class="check-copy">Your own income under the threshold</span></li>
+    <li class="check-item"><span class="check-num">03</span><span class="check-copy">Your area runs the scheme</span></li>
+    <li class="check-item"><span class="check-num">04</span><span class="check-copy check-copy--strong">Submitted by <span class="gold-underline">5 Sept, 18:00</span></span></li>
+  </ol>
+  <div class="text-footer text-footer--rule">Source: official notice - checked 2026.09.01</div>
+</section>
+
+<!-- 06 - comparison -->
+<section class="card card--compare">
+  <div class="top-row">
+    <div class="section-tag">One or the other</div>
+    <div class="pager">06 / 08</div>
+  </div>
+  <h2 class="text-title">Fixed saver vs<br>instant access</h2>
+  <div class="compare-grid">
+    <div class="compare-col">
+      <div class="compare-label">Fixed saver</div>
+      <div class="compare-value compare-value--gold">7.0%</div>
+      <div class="compare-copy">Set monthly amount<br>Locked 12 months</div>
+    </div>
+    <div class="compare-divider"></div>
+    <div class="compare-col">
+      <div class="compare-label">Instant access</div>
+      <div class="compare-value">3.2%</div>
+      <div class="compare-copy">Withdraw any time<br>Variable rate</div>
+    </div>
+  </div>
+  <div class="compare-footer">
+    <div class="compare-verdict">Can you leave it 12 months? Fixed. Otherwise instant access.</div>
+    <div class="text-footer">Source: official product terms - checked 2026.09.01</div>
+  </div>
+</section>
+
+<!-- 07 - steps -->
+<section class="card card--steps">
+  <div class="top-row">
+    <div class="section-tag">How to apply</div>
+    <div class="pager">07 / 08</div>
+  </div>
+  <h2 class="text-title">Three steps</h2>
+  <div class="steps-list">
+    <div class="steps-item">
+      <span class="steps-num">1</span>
+      <div class="steps-copy"><div class="steps-title">Open the official site</div><div class="steps-note">Skip the sponsored search results</div></div>
+    </div>
+    <div class="steps-item">
+      <span class="steps-num">2</span>
+      <div class="steps-copy"><div class="steps-title">Consent to the income check</div><div class="steps-note">No documents to upload</div></div>
+    </div>
+    <div class="steps-item">
+      <span class="steps-num steps-num--gold">3</span>
+      <div class="steps-copy"><div class="steps-title"><span class="gold-underline">Screenshot the reference number</span></div><div class="steps-note">You need it to check the result</div></div>
+    </div>
+  </div>
+  <div class="text-footer">Source: official site - checked 2026.09.01</div>
+</section>
+
+<!-- 08 - single number -->
+<section class="card card--number">
+  <div class="top-row">
+    <div class="number-label">The number</div>
+    <div class="pager">02 / 08</div>
+  </div>
+  <div class="number-spacer"></div>
+  <div class="number-stack">
+    <div class="number-value"><span class="number-main">50</span><span class="number-unit">credit</span></div>
+    <div class="number-copy">
+      <div class="number-name">Total credit paid on a first-time signup</div>
+      <div class="number-detail">19 and over - existing accounts excluded</div>
+    </div>
+  </div>
+  <div class="number-spacer number-spacer--bottom"></div>
+  <div class="text-footer">Source: official terms - checked 2026.09.01</div>
+</section>
+
+<!-- 09 - caution. At most one card, and only when a real loss, cost, or lock-in is the
+     point of the topic. Not a disclaimer card. -->
+<section class="card card--caution">
+  <div class="top-row">
+    <div class="caution-tag">Careful</div>
+    <div class="pager">08 / 09</div>
+  </div>
+  <h2 class="text-title">You cannot withdraw<br><span class="accent-gold">for 30 days</span></h2>
+  <div class="caution-list">
+    <div class="caution-item"><span class="caution-bar"></span><span class="caution-copy">Locked for 30 days after it lands</span></div>
+    <div class="caution-item"><span class="caution-bar"></span><span class="caution-copy">Existing account holders are excluded</span></div>
+    <div class="caution-item"><span class="caution-bar"></span><span class="caution-copy">Ends early if the budget runs out</span></div>
+  </div>
+  <div class="text-footer">Source: official terms - checked 2026.09.01</div>
+</section>
+
+<!-- 10 - myth correction. Only when the gap between the belief and the confirmed fact is
+     the value of the post. -->
+<section class="card card--myth">
+  <div class="top-row">
+    <div class="section-tag">Setting it straight</div>
+    <div class="pager">04 / 08</div>
+  </div>
+  <div class="myth-before">
+    <div class="myth-before-label">What people heard</div>
+    <div class="myth-before-copy">A 7% savings account</div>
+  </div>
+  <div class="myth-divider"><div class="myth-arrow"></div></div>
+  <div class="myth-after">
+    <div class="myth-after-label">What it actually is</div>
+    <div class="myth-after-copy">Base rate is <span class="accent-gold">2.5%</span>,<br>the rest is conditional</div>
+  </div>
+  <div class="text-footer">Source: official product terms - checked 2026.09.01</div>
+</section>
+
+<!-- 11 - CTA, channel. The default last card.
+     REPLACE the handle, description, URL and profile image with your own. -->
+<section class="card card--cta-channel">
+  <div class="cta-top"><div class="cta-arrow"></div><div class="pager">08 / 08</div></div>
+  <div class="cta-copy">
+    <h2 class="cta-title">Everything you are owed<br><span class="accent-lime">and never claim.</span></h2>
+    <div class="cta-subcopy">
+      <div class="cta-subline">I go looking for these because I want them too</div>
+      <div class="cta-subline">There are plenty, so I post them <span class="accent-gold">in 30 seconds</span></div>
+    </div>
+    <div class="cta-actions"><span class="cta-action cta-action--save">Save this</span><span class="cta-action cta-action--outline">Follow</span></div>
+  </div>
+  <div class="profile-card">
+    <img class="profile-image" src="../photos/profile.png" alt="Account profile picture">
+    <div class="profile-copy">
+      <div class="profile-handle">@yourhandle</div>
+      <div class="profile-desc">Your name | what this account covers</div>
+      <div class="profile-url">yoursite.example</div>
+    </div>
+  </div>
+</section>
+
+<!-- 12 - CTA, comment for a resource. Only when you genuinely have the resource and a way
+     to send it. -->
+<section class="card card--cta-comment">
+  <div class="cta-top"><div class="cta-arrow"></div><div class="pager">08 / 08</div></div>
+  <div class="cta-copy cta-copy--compact">
+    <h2 class="cta-title">Comment <span class="cta-highlight">GRANT</span><br>and I will send it</h2>
+    <div class="cta-offer">The application link and a document checklist,<br><span class="accent-gold">straight to your messages.</span></div>
+    <div class="cta-actions"><span class="cta-action cta-action--primary">Comment "GRANT"</span><span class="cta-action cta-action--outline">Follow</span></div>
+  </div>
+  <div class="profile-card">
+    <img class="profile-image" src="../photos/profile.png" alt="Account profile picture">
+    <div class="profile-copy">
+      <div class="profile-handle">@yourhandle</div>
+      <div class="profile-desc">Your name | what this account covers</div>
+      <div class="profile-url">yoursite.example</div>
+    </div>
+  </div>
+</section>
+
+<!-- 13 - CTA, reply. Only when you will actually read and answer the comments. -->
+<section class="card card--cta-reply">
+  <div class="cta-top"><div class="cta-arrow"></div><div class="pager">08 / 08</div></div>
+  <div class="cta-copy cta-copy--compact">
+    <h2 class="cta-title">Not sure if your area<br>is included?</h2>
+    <div class="cta-offer cta-offer--reply">Just comment <span class="cta-highlight cta-highlight--gold">where you live</span>.<br>I will check and reply to each one.</div>
+    <div class="cta-actions"><span class="cta-action cta-action--primary">Leave a comment</span><span class="cta-action cta-action--outline">Save this</span></div>
+  </div>
+  <div class="profile-card">
+    <img class="profile-image" src="../photos/profile.png" alt="Account profile picture">
+    <div class="profile-copy">
+      <div class="profile-handle">@yourhandle</div>
+      <div class="profile-desc">Your name | what this account covers</div>
+      <div class="profile-url">yoursite.example</div>
+    </div>
+  </div>
+</section>
+
+</body>
+</html>
