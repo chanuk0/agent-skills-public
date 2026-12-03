@@ -1,167 +1,125 @@
 # Content Pipeline Skills for Claude Code
 
-Four [Claude Code Skills](https://docs.claude.com/en/docs/claude-code/skills) that take a
-content idea from *"I have nothing to post today"* to a published blog post and an
-Instagram carousel — without inventing a single fact along the way.
-
-These are extracted and generalized from a content operation I actually run. The domain
-specifics are stripped out; the pipeline, the failure modes, and the guardrails are the
-part worth reusing.
+콘텐츠 주제를 찾는 단계부터 블로그 글과 인스타그램 캐러셀을 만드는 단계까지를 4개의 [Claude Code Skill](https://docs.claude.com/en/docs/claude-code/skills)로 나눈 것이다. 내가 실제로 운영하는 콘텐츠 계정에서 쓰던 스킬에서 분야에 해당하는 내용은 빼고, 다른 분야에도 쓸 수 있는 흐름과 검사 규칙만 남겼다.
 
 ```
-  topic-scout  ──▶  topic-brief  ──┬──▶  blog-post      (long-form, search traffic)
-  find what to      verify it,     │
-  cover today       one-pager      └──▶  carousel-post  (5-8 image cards + caption)
+topic-scout ──▶ topic-brief ──┬──▶ blog-post
+                              └──▶ carousel-post
 ```
 
----
+| 스킬 | 하는 일 |
+| --- | --- |
+| `topic-scout` | 오늘 다룰 주제를 찾아서 아이디어 목록에 기록 |
+| `topic-brief` | 고른 주제를 공식 자료로 확인하고 1장짜리 정리본 작성 |
+| `blog-post` | 정리본으로 블로그 글 작성 (키워드 선정부터 발행 전 검사까지) |
+| `carousel-post` | 정리본으로 카드 이미지 5~8장과 캡션 작성 |
 
-## Why these exist
+## 만든 이유
 
-I kept hitting the same four failures when I asked an LLM to help me publish things:
+LLM에게 콘텐츠 작업을 맡기면 비슷한 문제가 반복해서 생겼다.
 
-| What went wrong | Which skill fixes it | How |
+| 문제 | 해결하는 스킬 | 방법 |
 | --- | --- | --- |
-| It suggested topics I had already covered, or events that ended last month | `topic-scout` | Three-layer dedup script + a hard filter that drops any candidate without a live primary source |
-| It filled gaps with plausible-sounding numbers | `topic-brief` | Every number needs a named primary source; anything unconfirmed stays literally `[unconfirmed]` |
-| Drafts drifted into keyword soup and empty friendliness | `blog-post` | Write in three passes — fact map, reader-decision map, then sentences — with a checker script that fails the draft |
-| Slide decks looked fine but were unreadable on a phone | `carousel-post` | A fixed 1080×1350 template, a legibility floor for screenshots, and a byte-identity check across export sets |
+| 이미 다룬 주제나 지난달에 끝난 이벤트를 추천함 | `topic-scout` | 중복 검사 스크립트를 돌리고, 공식 출처가 없는 후보는 기록하지 않음 |
+| 확인되지 않은 부분을 그럴듯한 숫자로 채움 | `topic-brief` | 모든 숫자에 공식 출처를 요구하고, 확인 못 한 값은 `[unconfirmed]`로 남김 |
+| 키워드만 반복하거나 내용 없이 친절하기만 한 글이 됨 | `blog-post` | 초안을 세 번에 나누어 쓰고, 검사 스크립트를 통과해야 끝냄 |
+| PC에서는 괜찮은데 휴대폰에서는 글씨가 작아서 안 읽힘 | `carousel-post` | 1080×1350 고정 템플릿을 쓰고, 스크린샷은 필요한 부분만 잘라서 크게 넣음 |
 
-The common thread: **the model is good at producing text and bad at knowing when it
-should stop.** Each skill is mostly a list of places to stop.
+정리해 보면 모델은 글을 만드는 것은 잘하지만 어디서 멈춰야 하는지는 잘 모른다. 그래서 각 스킬의 내용은 대부분 "이 경우에는 멈춘다"는 규칙이다.
 
----
+## 스킬 구성
 
-## The four skills
+### 1. topic-scout
 
-### 1. `topic-scout` — decide what to cover
+오늘 다룰 주제를 찾아서 아이디어 목록에 기록한다. 하루에 한 번 돌리는 것을 기준으로 만들었다.
 
-Rotates through your beats on a fixed schedule so you don't mine the same vein for a week,
-walks a curated source list, and scores survivors against a rubric you calibrate from your
-own performance data.
+주제를 감으로 고르면 일주일 안에 같은 분야만 계속 보게 된다. 그래서 `scripts/axis.py`가 날짜를 기준으로 오늘 볼 분야(beat)를 정한다. 상태 파일을 따로 저장하지 않으므로 같은 날짜라면 어느 컴퓨터에서 실행해도 결과가 같다. 분야 목록은 `references/beats.md`에서 직접 읽어 오기 때문에 스크립트와 문서 내용이 어긋나지 않는다.
 
-- `scripts/axis.py` — deterministic beat rotation from the date. Same day, same answer, on
-  any machine, with no state file.
-- `scripts/dedup.py` — two-layer duplicate detection: name similarity with dates stripped,
-  plus **rare-anchor sharing** so `"ISA tax change"` and `"new ISA rules announced"` get
-  caught even though they barely share characters.
+중복 검사는 `scripts/dedup.py`가 한다. 먼저 연도, 월, 회차 같은 날짜 정보를 지운 뒤 이름 유사도를 비교한다. 여기에 더해 기존 목록에 몇 번 나오지 않는 드문 단어를 공유하는지도 확인한다. 예를 들어 "ISA tax change"와 "new ISA rules announced"는 글자가 거의 겹치지 않지만 ISA라는 단어를 공유하므로 비슷한 주제로 잡힌다. 드문 단어는 우연히 겹칠 수도 있어서, 이 경우에는 후보를 지우지 않고 `similar`로 표시만 한다. 잘못 잡으면 한 줄을 더 쓰면 되지만, 놓치면 같은 글을 두 번 올리게 되기 때문이다.
 
-The rubric ships with a worked example that documents which "everybody knows" heuristics
-did **not** survive measurement, and why they were removed from scoring.
+필터를 통과한 후보만 `references/scoring.md`의 기준으로 점수를 매긴다. 예시 기준표에는 흔히 효과가 있다고 알려져 있지만 실제 성과 데이터로 확인해 보니 차이가 없어서 점수에서 뺀 항목들도 이유와 함께 적어 두었다.
 
-### 2. `topic-brief` — verify it before anyone writes anything
+### 2. topic-brief
 
-Turns a pile of links into a one-page brief. The core idea is the **anchor**: before any
-searching starts, you pin down who the organizer is, what the benefit is, which round or
-edition this is, and when it expires. Every search result that contradicts an anchor gets
-discarded rather than blended in.
+고른 주제 하나에 대해 링크와 메모를 공식 자료와 대조하고, 1장짜리 정리본(brief)으로 만든다. 뒤의 스킬들은 원래 링크 대신 이 정리본을 읽으므로 사실 확인은 이 단계에서 한 번만 하면 된다.
 
-That one rule kills the most common research failure I hit — the model wanders off, finds
-a *similar* thing from a competitor or from last quarter, and quietly merges it in.
+이 단계에서 가장 많이 생긴 문제는 조사하는 도중에 주제가 바뀌는 것이었다. 이름과 링크 하나만 가지고 "좀 더 알아보려고" 검색을 시작하면, 경쟁사의 비슷한 이벤트나 같은 기관의 지난 회차를 찾아와서 원래 주제와 섞어 버린다. 그러면 정리본은 실제로 존재하지 않는 이벤트를 설명하게 된다.
 
-### 3. `blog-post` — long-form draft, keyword to checker
+그래서 검색을 시작하기 전에 기관, 혜택, 회차, 마감일, 대상 다섯 가지를 먼저 고정해 두고(anchor), 이 값과 맞지 않는 검색 결과는 섞지 않고 버리도록 했다. 정보가 너무 적어서 anchor를 정할 수 없으면 검색하지 않고 사용자에게 먼저 물어본다. 확인하지 못한 값은 빈칸으로 두지 않고 `[unconfirmed]`라고 그대로 적는다. 빈칸은 "쓸 내용이 없음"으로 읽히지만 `[unconfirmed]`는 "찾아봤는데 확인이 안 됨"으로 읽히기 때문이다.
 
-Keyword selection (publication volume **and** search demand, never one axis alone), one
-primary structural pattern out of six, three-pass drafting, then a checker script that
-looks at markup, disclosure blocks, title/keyword agreement, and slug format.
+### 3. blog-post
 
-- `scripts/check_post.py` — 20+ mechanical checks. It is deliberately narrow: it verifies
-  only what can be verified mechanically, and the skill says so, so the model can't claim
-  a pass it didn't earn.
+키워드 선정, 구조, 초안, 발행 전 검사까지 블로그 글 하나를 처음부터 끝까지 만든다.
 
-### 4. `carousel-post` — image cards plus caption
+키워드는 발행량과 검색량을 같이 보고 고르고, 한쪽만 보고 정하지 않는다. 글 구조는 6가지 패턴(`single-benefit`, `comparison`, `howto` 등) 중 하나를 고른다. 초안은 사실 정리, 독자가 내려야 할 판단 정리, 문장 작성 순서로 세 번에 나누어 쓴다.
 
-A fixed card template (13 patterns, one CSS file copied byte-for-byte into every output)
-so posts stay visually consistent, plus a headless-Chrome capture pipeline.
+마지막으로 `scripts/check_post.py`가 마크업, 고지 문구, 제목과 키워드 일치, slug 형식 등을 검사한다. 이 스크립트는 기계적으로 확인할 수 있는 것만 보고, 글이 잘 쓰였는지는 판단하지 못한다. 스킬 문서에도 이 점을 적어 두어서 모델이 검사 통과를 글 전체의 통과처럼 보고하지 않게 했다.
 
-- `scripts/capture.py` — HTML → PNG via headless Chrome or Edge. No Puppeteer, no install.
-- `scripts/make_preview.py` — numbered contact sheet, rendered as HTML and screenshotted by
-  that same browser, so the pack needs no imaging library at all.
-- `scripts/export_sets.py` — builds two ready-to-post sets (cover A vs cover B) and
-  **fails** if anything after the cover differs between them.
-- `scripts/check_cards.py` — template drift, card count, caption structure, and CTA
-  agreement between the last card and the caption.
+### 4. carousel-post
 
----
+주제 하나로 카드 이미지 5~8장과 캡션, 해시태그를 만든다.
 
-## Install
+모든 카드는 고정 템플릿(패턴 13개)을 그대로 쓴다. `templates/base.css`는 수정하지 않고 결과 폴더에 복사하며, 인라인 스타일이나 새로운 색상도 쓰지 않는다. 이렇게 해야 게시물마다 디자인이 흔들리지 않는다.
 
-Skills live in `~/.claude/skills/` (personal) or `.claude/skills/` (per project).
+표지는 두 가지로 만든다. A안은 출처와 라이선스를 확인할 수 있는 무료 실사 사진이고, B안은 사람이 나오지 않는 AI 이미지이다. 두 안을 각각 전체 미리보기로 보여 주고 사용자가 고르며, 표지 뒤의 카드는 한 번만 만든다.
+
+- `scripts/capture.py`: headless Chrome이나 Edge로 HTML을 PNG로 저장한다. Puppeteer 같은 별도 설치가 필요 없다.
+- `scripts/make_preview.py`: 번호를 붙인 미리보기 한 장을 만든다. 이것도 HTML로 만든 뒤 같은 브라우저로 캡처하므로 이미지 라이브러리가 필요 없다.
+- `scripts/export_sets.py`: 표지 A, B 각각으로 바로 올릴 수 있는 세트 두 개를 만든다. 표지 뒤 카드가 두 세트 사이에서 하나라도 다르면 실패한다.
+- `scripts/check_cards.py`: CSS가 원본과 바이트 단위로 같은지, 카드 수와 첫/마지막 카드 패턴이 맞는지, 캡션 구조가 맞는지 검사한다. 특히 마지막 카드의 CTA와 캡션의 CTA가 같은 문구인지 확인하는데, 이 부분이 가장 자주 틀렸다.
+
+## 설치
+
+개인용은 `~/.claude/skills/`, 프로젝트용은 `.claude/skills/`에 넣으면 된다.
 
 ```bash
 git clone https://github.com/chanuk0/agent-skills-public.git
 cp -r agent-skills-public/skills/* ~/.claude/skills/
 ```
 
-Then just describe what you want — Claude Code loads a skill when your request matches its
-`description`. You never call them by name.
+설치한 뒤에는 하고 싶은 작업을 그냥 말하면 된다. Claude Code는 요청이 스킬의 `description`과 맞으면 그 스킬을 알아서 불러오므로 스킬 이름을 직접 부를 필요는 없다.
 
 ```
-"find me something to post about today"        → topic-scout
-"check this link and write it up"              → topic-brief
-"turn that brief into a blog post"             → blog-post
-"make a carousel out of it"                    → carousel-post
+"오늘 올릴 만한 주제 찾아줘"          → topic-scout
+"이 링크 확인해서 정리해줘"           → topic-brief
+"이 정리본으로 블로그 글 써줘"        → blog-post
+"이걸로 카드뉴스 만들어줘"            → carousel-post
 ```
 
-**No dependencies.** Python 3.8+ standard library only — PNG dimensions are read straight
-out of the file header, and the contact sheet is rendered as HTML and screenshotted by the
-same headless browser that captures the cards. `carousel-post` needs Chrome or Edge
-installed (it finds them on its own; `--chrome` or `CAROUSEL_BROWSER` if not).
+Python 3.8 이상의 표준 라이브러리만 사용하므로 따로 설치할 패키지는 없다. PNG 크기는 파일 헤더에서 직접 읽고, 미리보기는 카드를 캡처할 때 쓰는 브라우저로 같이 만든다. `carousel-post`는 Chrome이나 Edge가 설치되어 있어야 한다. 설치 위치는 자동으로 찾고, 못 찾으면 `--chrome` 옵션이나 `CAROUSEL_BROWSER` 환경 변수로 경로를 지정하면 된다.
 
----
+## 처음 쓰기 전에 설정할 것
 
-## Configure before first use
+특정 분야에 묶이지 않게 만들었기 때문에, 아래 세 파일은 그대로 쓰는 설정이 아니라 직접 채워야 하는 템플릿이다.
 
-These skills are domain-neutral, which means three files are **templates you fill in**,
-not settings you can leave alone:
-
-| File | What you put there |
+| 파일 | 채울 내용 |
 | --- | --- |
-| `topic-scout/references/beats.md` | Your beats and the primary sources for each one |
-| `topic-scout/references/scoring.md` | Your scoring rubric, calibrated on your own numbers |
-| `carousel-post/templates/patterns.html` | Your handle, description, and profile image in the three CTA cards |
+| `topic-scout/references/beats.md` | 다룰 분야와 분야별 공식 출처 |
+| `topic-scout/references/scoring.md` | 점수 기준 (자기 계정의 성과 데이터로 보정) |
+| `carousel-post/templates/patterns.html` | CTA 카드 3종에 들어갈 계정 이름, 소개, 프로필 이미지 |
 
-`beats.md` is the source of truth for `axis.py` — the script parses that file rather than
-holding its own copy of the list, so the two can't drift apart.
+`axis.py`는 `beats.md`를 직접 읽기 때문에 분야를 바꾸고 싶으면 `beats.md`만 고치면 된다.
 
----
+## 만들면서 정한 원칙
 
-## How these are built
+네 스킬 모두 아래 원칙을 따랐다.
 
-A few conventions that carried across all four:
+**해야 할 일보다 실패했던 경우를 먼저 적었다.** "숫자를 지어내지 마라"는 모델이 쉽게 무시한다. 반면 "이 스킬에서 가장 흔한 사고는 정보가 적은 상태로 검색을 시작해서 아예 다른 주제를 가져오는 것이다"처럼 구체적으로 적으면 훨씬 잘 지켜졌다. 그래서 각 스킬 문서는 그 작업이 어떻게 잘못되는지부터 시작한다.
 
-**Write down what failed, not just what to do.** Every skill opens with the specific ways
-that job goes wrong. `"Don't invent numbers"` is ignorable. `"The most common accident in
-this skill is searching from a thin row and coming back with a different topic entirely"`
-is not.
+**스크립트로 판단할 수 있는 것은 스크립트에 맡겼다.** 중복 검사, 이미지 크기, 두 세트가 같은지 확인하는 것처럼 모델은 할 때마다 다르게 판단하지만 스크립트는 항상 같게 판단하는 것들이다.
 
-**Put the judgment in a script when a script can hold it.** Duplicate detection, image
-dimensions, byte-identity between export sets — these are decisions a model makes
-inconsistently and a script makes the same way every time.
+**검사를 안 한 것과 통과한 것을 구분했다.** 검사를 실제로 돌리지 못했으면 통과했다고 하지 말고 `not run`과 그 이유를 적게 했다. 이 한 줄이 프롬프트를 여러 번 고친 것보다 결과물에 더 큰 차이를 만들었다.
 
-**Distinguish "didn't run" from "passed".** Every skill requires reporting `not run` plus
-a reason instead of claiming a check passed. This one line changed more output quality
-than any amount of prompt tuning.
+**요청은 한 스킬로만 가게 했다.** 각 스킬에 바로 앞뒤 단계는 어느 스킬이 맡는지 적어 두었다. 이렇게 하지 않으면 요청 하나가 세 스킬에 나뉘어서 어중간하게 처리된다.
 
-**Route to one place.** Each skill states which sibling skill handles the adjacent job, so
-requests land in one place rather than being half-handled in three.
+**같은 정보는 한 파일에만 둔다.** 출처 목록, 색상, 카드 패턴, CSS는 각각 한 파일에만 있고, 다른 파일은 그 파일을 읽거나 그대로 복사해서 쓴다.
 
-**Keep the source of truth single.** Source lists, colors, card patterns, and CSS each live
-in exactly one file that the others read or copy verbatim.
+## 포함하지 않은 것
 
----
+원래 비공개 저장소에는 초안, 다른 사람 사이트에서 모은 경쟁 계정 조사 자료, 브랜드 에셋도 있었다. 조사 자료는 내가 다시 공개할 수 있는 것이 아니고, 브랜드 에셋은 다른 사람에게 쓸모가 없어서 뺐다.
 
-## What's not in here
-
-The private repo these came from also carries drafts, competitor research collected from
-other people's sites, and brand assets. None of that is here — the research isn't mine to
-republish, and the brand assets aren't useful to anyone else. What's left is the pipeline.
-
-Example content in the reference files is illustrative. Where a number appears in a rubric,
-it's there to show the *shape* of the calibration, not because it's true for your account.
-
----
+reference 파일에 있는 예시는 설명을 위한 것이다. 점수 기준표의 숫자도 보정을 어떤 식으로 하는지 보여 주려고 넣은 것이고, 다른 계정에도 그대로 맞는 값은 아니다.
 
 ## License
 
-MIT — see [LICENSE](LICENSE). Use them, fork them, rip one apart for a piece you need.
+MIT. 자세한 내용은 [LICENSE](LICENSE)를 참고하면 된다. 그대로 써도 되고, 필요한 부분만 떼어 가도 된다.
