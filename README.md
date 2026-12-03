@@ -3,8 +3,9 @@
 콘텐츠 주제를 찾는 단계부터 블로그 글과 인스타그램 캐러셀을 만드는 단계까지를 4개의 [Claude Code Skill](https://docs.claude.com/en/docs/claude-code/skills)로 나눈 것이다. 내가 실제로 운영하는 콘텐츠 계정에서 쓰던 스킬에서 분야에 해당하는 내용은 빼고, 다른 분야에도 쓸 수 있는 흐름과 검사 규칙만 남겼다.
 
 ```
-topic-scout ──▶ topic-brief ──┬──▶ blog-post
-                              └──▶ carousel-post
+topic-scout --> topic-brief --+--> blog-post
+                              |
+                              +--> carousel-post
 ```
 
 | 스킬 | 하는 일 |
